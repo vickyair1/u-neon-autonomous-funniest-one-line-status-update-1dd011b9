@@ -20,17 +20,22 @@ def destination() -> str:
     return os.path.join(folder, "entry.txt")
 
 
-def emit() -> None:
-    if not ENTRY_TEXT.strip():
+def validate(text: str) -> str:
+    if not text.strip():
         raise SystemExit("entry text is blank")
-    if len(ENTRY_TEXT) > MAX_CHARS:
-        raise SystemExit(f"entry text runs {len(ENTRY_TEXT)} chars, cap is {MAX_CHARS}")
-    if "\n" in ENTRY_TEXT or "\r" in ENTRY_TEXT:
+    if len(text) > MAX_CHARS:
+        raise SystemExit(f"entry text runs {len(text)} chars, cap is {MAX_CHARS}")
+    if "\n" in text or "\r" in text:
         raise SystemExit("entry text must stay on one line")
+    return text
+
+
+def emit() -> None:
+    text = validate(ENTRY_TEXT)
     target = destination()
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w", encoding="utf-8", newline="") as handle:
-        handle.write(ENTRY_TEXT)
+        handle.write(text)
 
 
 if __name__ == "__main__":
